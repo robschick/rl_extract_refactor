@@ -71,25 +71,17 @@ register_target(
         # End Re-sampling on RL
           
         # Write the RL Quantile Summary to Disk
-        rl_sum <- rl_boot_df %>% 
-          group_by(deployid, datetime) %>% 
-          do({x <- .$raw
-          map_dfr(.x = c(.025, .5, .975),
-                  .f = ~ tibble(Quantile = .x,
-                                    Value = quantile(x, probs = .x, na.rm = TRUE)))
-          }) %>% 
+        rl_sum <- rl_boot_df %>%
+          group_by(deployid, datetime) %>%
+          do(calculate_quantiles(.$raw)) %>%
           mutate(cee_id = my_cee_id)
         saveRDS(rl_sum, file = here::here('data/proc_data', 
                                          paste0(unique(animal$deployid), "_", 
                                                 my_cee_id, '_rl_summary_rj.rds')))
         
-        rl_sum_track <- rl_df %>% 
-          group_by(deployid, datetime, track_id) %>% 
-          do({x <- .$raw
-          map_dfr(.x = c(.025, .5, .975),
-                  .f = ~ tibble(Quantile = .x,
-                                Value = quantile(x, probs = .x, na.rm = TRUE)))
-          }) %>% 
+        rl_sum_track <- rl_df %>%
+          group_by(deployid, datetime, track_id) %>%
+          do(calculate_quantiles(.$raw)) %>%
           mutate(cee_id = my_cee_id)
         
         

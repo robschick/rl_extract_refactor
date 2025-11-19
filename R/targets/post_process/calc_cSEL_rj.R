@@ -48,12 +48,8 @@ register_target(
         
         csel_df <- do.call('rbind', csel_list)
         
-        csel_sum <- csel_df %>% 
-          do({x <- .$cSEL
-          map_dfr(.x = c(.025, .5, .975),
-                  .f = ~ tibble(Quantile = .x,
-                                Value = quantile(x, probs = .x, na.rm = TRUE)))
-          }) %>% 
+        csel_sum <- csel_df %>%
+          do(calculate_quantiles(.$cSEL)) %>%
           dplyr::mutate(deployid = my_deployid,
                  cee_id = my_cee_id)
         

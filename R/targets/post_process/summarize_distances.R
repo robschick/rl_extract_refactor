@@ -18,14 +18,10 @@ register_target(
         my_cee_id <- calc_rl[[i]][["cee_id"]]
         my_deployid <- calc_rl[[i]][["deployid"]]
 
-        distances <- calc_rl[[i]][["pts_rl"]] %>% 
-          group_by(deployid, datetime) %>% 
-          mutate(d2ship_km = as.numeric(d2ship_km)) %>% 
-          do({x <- .$d2ship_km
-          map_dfr(.x = c(.025, .5, .975),
-                  .f = ~ tibble(Quantile = .x,
-                                Value = quantile(x, probs = .x, na.rm = TRUE)))
-          }) %>% 
+        distances <- calc_rl[[i]][["pts_rl"]] %>%
+          group_by(deployid, datetime) %>%
+          mutate(d2ship_km = as.numeric(d2ship_km)) %>%
+          do(calculate_quantiles(.$d2ship_km)) %>%
           mutate(cee_id = my_cee_id,
                  crawlType = 'regular')
         
